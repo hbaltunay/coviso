@@ -1,6 +1,6 @@
-from . import _native
+from . import _cvs
 
-detect = _native.detect
-sim = _native.sim
-solution = _native.solution
-tool = _native.tool
+detect = _cvs.detect
+sim = _cvs.sim
+solution = _cvs.solution
+tool = _cvs.tool
