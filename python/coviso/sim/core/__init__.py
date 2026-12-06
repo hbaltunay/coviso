@@ -1,3 +1,3 @@
-from coviso.sim.core.agent import Agent, AgentInfo
+from ..._backend import export
 
-__all__ = ["Agent", "AgentInfo"]
+export("sim.core", globals(), ["Agent", "AgentInfo", "Simulator"])

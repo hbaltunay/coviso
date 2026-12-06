@@ -1,7 +1,7 @@
 #include <stdexcept>
 
-#include "cv/solution/base.hpp"
-#include "cv/solution/draw.hpp"
+#include "coviso/solution/base.hpp"
+#include "coviso/solution/draw.hpp"
 
 
 BaseSolution::BaseSolution(std::filesystem::path configPath)

@@ -46,7 +46,7 @@ function(cv_create_module)
   generate_export_header(${target}
     BASE_NAME         CVS_${NAME_U}
     EXPORT_MACRO_NAME CVS_${NAME_U}_EXPORT
-    EXPORT_FILE_NAME  "${gen_inc}/cv/${name}/export.h")
+    EXPORT_FILE_NAME  "${gen_inc}/coviso/${name}/export.h")
 
   if(BUILD_SHARED_LIBS)
     target_compile_definitions(${obj} PUBLIC ${target}_EXPORTS)
@@ -103,8 +103,8 @@ function(cv_create_module)
     ARCHIVE  DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME  DESTINATION ${CMAKE_INSTALL_BINDIR})
   install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-  install(FILES "${gen_inc}/cv/${name}/export.h"
-          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cv/${name})
+  install(FILES "${gen_inc}/coviso/${name}/export.h"
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/coviso/${name})
 
   if(CV_BUILD_TESTS)
     file(GLOB_RECURSE unit_srcs CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/unit/*.cpp")

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "coviso"
+version = "0.0.1"
+requires-python = "==3.13.11"
+dependencies = ["opencv-python==4.12.0.88"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.15"
+build-dir = "build/{wheel_tag}"
+build.requires = ["pybind11>=2.13"]
+wheel.packages = ["python/coviso"]
+install.components = ["python"]
+sdist.include = ["include", "src", "bindings", "cmake", "CMakeLists.txt"]
+
+[tool.scikit-build.cmake.define]
+BUILD_PYTHON_BINDINGS = "ON"
+BUILD_SHARED_LIBS = "OFF"
+
+[[tool.scikit-build.overrides]]
+if.env.CV_BUILD = "^python$"
+wheel.cmake = false
+build.requires = []
+wheel.exclude = ["coviso/_cpp"]
+
+[[tool.scikit-build.overrides]]
+if.env.CV_BUILD = "^cpp$"
+wheel.exclude = ["coviso/_python"]
+
+[[tool.scikit-build.overrides]]
+if.env.CV_BUILD_SHARED = "^1$"
+cmake.define.BUILD_SHARED_LIBS = "ON"
+
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "CMakeLists.txt" },
+  { env = "CV_BUILD" },
+  { env = "CV_BUILD_SHARED" },
+]

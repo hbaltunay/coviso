@@ -1,8 +1,8 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-#include "cv/tool/config.hpp"
-#include "cv/tool/logger.hpp"
+#include "coviso/tool/config.hpp"
+#include "coviso/tool/logger.hpp"
 
 using json = nlohmann::json;
 

@@ -1,3 +1,3 @@
-from coviso.detect.core import Detection
+from .._backend import export
 
-__all__ = ["Detection"]
+export("detect", globals(), [])

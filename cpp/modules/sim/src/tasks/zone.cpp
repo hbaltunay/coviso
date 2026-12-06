@@ -2,8 +2,8 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/highgui.hpp>
 
-#include "cv/sim/core.hpp"
-#include "cv/sim/tasks.hpp"
+#include "coviso/sim/core.hpp"
+#include "coviso/sim/tasks.hpp"
 #include "utils.hpp"
 
 struct ZoneTask::Impl {

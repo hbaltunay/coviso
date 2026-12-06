@@ -1,8 +1,8 @@
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 
-#include "cv/solution/zone.hpp"
-#include "cv/solution/draw.hpp"
+#include "coviso/solution/zone.hpp"
+#include "coviso/solution/draw.hpp"
 #include "utils.hpp"
 
 

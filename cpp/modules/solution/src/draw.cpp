@@ -1,4 +1,4 @@
-#include "cv/solution/draw.hpp"
+#include "coviso/solution/draw.hpp"
 
 void drawZone(cv::Mat& image, ZoneState& state) {
     state.draw(image);

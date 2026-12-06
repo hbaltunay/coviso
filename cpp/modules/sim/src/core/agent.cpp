@@ -1,5 +1,5 @@
-#include "cv/sim/core/agent.hpp"
-#include "cv/sim/tasks.hpp"
+#include "coviso/sim/core/agent.hpp"
+#include "coviso/sim/tasks.hpp"
 
 
 Agent::Agent(std::string name, int agentId, Task* task) 

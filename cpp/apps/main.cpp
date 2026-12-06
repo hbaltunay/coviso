@@ -2,10 +2,10 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 
-#include "cv/core/types.hpp"
-#include "cv/sim/core.hpp"
-#include "cv/sim/tasks.hpp"
-#include "cv/solution/zone.hpp"
+#include "coviso/core/types.hpp"
+#include "coviso/sim/core.hpp"
+#include "coviso/sim/tasks.hpp"
+#include "coviso/solution/line.hpp"
 
 
 void onMouse(int event, int x, int y, int flags, void* userdata) {
@@ -17,8 +17,7 @@ void onMouse(int event, int x, int y, int flags, void* userdata) {
                 auto data = std::static_pointer_cast<AgentZData>(agentData);
 
                 if (data != nullptr) {
-                    MoveData& movedata = data->moveData;
-                    movedata.targetCoord = Point2f(static_cast<float>(x), static_cast<float>(y));
+                    data->updateCoord(x, y);
                 }
             }
         }
@@ -32,11 +31,11 @@ int main() {
 
     Simulator sim(imgsz);
 
-    std::string configPath = "config/zone_config.json";
+    std::string configPath = "config/line_config.json";
 
     sim.addTaskConfig("Test", configPath);
 
-    ZoneTracker tracker(configPath, "plain");
+    LineTracker tracker(configPath);
     tracker.init();
 
     std::string windowName = "Simulator";

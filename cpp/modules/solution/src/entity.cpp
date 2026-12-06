@@ -1,5 +1,5 @@
-#include "cv/solution/entity.hpp"
-#include "cv/tool/logger.hpp"
+#include "coviso/solution/entity.hpp"
+#include "coviso/tool/logger.hpp"
 
 // =============================================================================
 // Entity Zone
