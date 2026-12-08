@@ -10,9 +10,28 @@ It is a library that includes algorithmic solutions to be used together with mod
 ## 📦 Install
 
 ### Python
+
+#### Backend: C++
+
 ```bash
 git clone https://github.com/hbaltunay/coviso.git
-cd coviso/python
+cd coviso
+CV_BUILD=cpp pip install .
+```
+
+#### Backend: Python
+
+```bash
+git clone https://github.com/hbaltunay/coviso.git
+cd coviso
+CV_BUILD=python pip install .
+```
+
+#### Backend: C++ & Python 
+
+```bash
+git clone https://github.com/hbaltunay/coviso.git
+cd coviso
 pip install .
 ```
 
