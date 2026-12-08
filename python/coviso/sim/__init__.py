@@ -1,5 +1,1 @@
-from .._backend import export
-
-export("sim.core", globals(), ["Simulator"])
-export("sim.tasks", globals(), [])
-
+from . import core, tasks  # noqa: F401

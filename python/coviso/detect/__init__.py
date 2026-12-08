@@ -1,3 +1,3 @@
 from .._backend import export
 
-export("detect", globals(), [])
+export("detect", globals(), shared=[], python_only=[])

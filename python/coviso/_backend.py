@@ -14,6 +14,13 @@ _local: contextvars.ContextVar = contextvars.ContextVar(
     "cv_backend", default=None
 )
 _cache: dict = {}  # (backend, subpkg) -> module
+_warned: set = set()  # (subpkg, fname)
+
+REGISTRY: dict[str, dict] = {}
+
+
+class BackendNotSupportedError(NotImplementedError):
+    """"""
 
 
 def _require_native() -> bool:
@@ -102,8 +109,10 @@ def use_backend(name: str):  # noqa
         _local.reset(token)
 
 
-def impl(subpkg: str):  # noqa
-    backend = get_backend()
+def impl(subpkg: str, backend: str | None = None):  # noqa
+    backend = backend or get_backend()
+    if backend not in _MODULES:
+        raise ValueError(f"Unknown backend {backend!r}")
     key = (backend, subpkg)
     mod = _cache.get(key)
     if mod is None:
@@ -112,11 +121,67 @@ def impl(subpkg: str):  # noqa
             try:
                 mod = getattr(mod, part)
             except AttributeError:
-                mod = importlib.import_module(
-                    f"{mod.__name__}.{part}"
-                )
+                mod = importlib.import_module(f"{mod.__name__}.{part}")
         _cache[key] = mod
     return mod
+
+
+def _try_impl(subpkg: str, backend: str):  # noqa
+    try:
+        return impl(subpkg, backend)
+    except ModuleNotFoundError:
+        return None
+
+
+def has_feature(subpkg: str, fname: str, backend: str) -> bool:
+    if backend not in available_backends():
+        return False
+    mod = _try_impl(subpkg, backend)
+    return mod is not None and hasattr(mod, fname)
+
+
+def _resolve_func(subpkg: str, fname: str, python_only: bool):  # noqa
+    has_python = "python" in available_backends()
+
+    if python_only:
+        if not has_python:
+            raise BackendNotSupportedError(
+                f"{subpkg}.{fname} exists only in the Python backend, "
+                f"but there is no Python backend in this installation."
+            )
+        return getattr(impl(subpkg, "python"), fname)
+
+    backend = get_backend()
+    mod = _try_impl(subpkg, backend)
+    fn = getattr(mod, fname, None) if mod is not None else None
+    if fn is not None:
+        return fn
+
+    if backend != "python" and has_python and not _require_native():
+        key = (subpkg, fname)
+        if key not in _warned:
+            _warned.add(key)
+            warnings.warn(
+                f"{subpkg}.{fname} {backend!r} is not in the backend, "
+                "falling into Python.",
+                RuntimeWarning,
+                stacklevel=3,
+            )
+        return getattr(impl(subpkg, "python"), fname)
+
+    raise BackendNotSupportedError(
+        f"{subpkg}.{fname} is not supported in the {backend!r} backend."
+    )
+
+
+def _make_wrapper(subpkg: str, fname: str, python_only: bool, modname: str):  # noqa
+    def wrapper(*args, **kwargs):  # noqa
+        return _resolve_func(subpkg, fname, python_only)(*args, **kwargs)
+
+    wrapper.__name__ = fname
+    wrapper.__qualname__ = fname
+    wrapper.__module__ = modname
+    return wrapper
 
 
 def _public_names(mod) -> list[str]:  # noqa
@@ -131,27 +196,41 @@ def _public_names(mod) -> list[str]:  # noqa
     ]
 
 
-def export(subpkg: str, namespace: dict, funcs: list[str]) -> None:
+def export(
+    subpkg: str,
+    namespace: dict,
+    shared: list[str],
+    python_only: tuple[str, ...] | list[str] = (),
+) -> None:
+    overlap = set(shared) & set(python_only)
+    if overlap:
+        raise ValueError(
+            f"{subpkg}: in both shared and python_only: {sorted(overlap)}"
+        )
+
+    modname = namespace.get("__name__", subpkg)
+    all_shared = [*shared, *python_only]
+
+    for f in shared:
+        REGISTRY[f"{subpkg}.{f}"] = {"python_only": False}
+    for f in python_only:
+        REGISTRY[f"{subpkg}.{f}"] = {"python_only": True}
+
     if len(available_backends()) == 1:
         mod = impl(subpkg)
         for n in _public_names(mod):
             namespace[n] = getattr(mod, n)
+        for fname in all_shared:
+            if fname not in namespace:
+                namespace[fname] = _make_wrapper(
+                    subpkg, fname, fname in python_only, modname
+                )
         return
 
-    modname = namespace.get("__name__", subpkg)
-
-    for fname in funcs:
-
-        def make(fname=fname):  # noqa
-            def wrapper(*args, **kwargs):  # noqa
-                return getattr(impl(subpkg), fname)(*args, **kwargs)
-
-            wrapper.__name__ = fname
-            wrapper.__qualname__ = fname
-            wrapper.__module__ = modname
-            return wrapper
-
-        namespace[fname] = make()
+    for fname in all_shared:
+        namespace[fname] = _make_wrapper(
+            subpkg, fname, fname in python_only, modname
+        )
 
     def __getattr__(name: str):  # noqa
         if name.startswith("__"):
@@ -159,10 +238,25 @@ def export(subpkg: str, namespace: dict, funcs: list[str]) -> None:
         return getattr(impl(subpkg), name)
 
     def __dir__():  # noqa
-        return sorted(set(namespace) | set(dir(impl(subpkg))))
+        return sorted(set(namespace) | set(_public_names(impl(subpkg))))
 
     namespace["__getattr__"] = __getattr__
     namespace["__dir__"] = __dir__
+
+
+def feature_matrix() -> list[dict]:
+    rows = []
+    for key, meta in sorted(REGISTRY.items()):
+        subpkg, fname = key.rsplit(".", 1)
+        rows.append(
+            {
+                "feature": key,
+                "python": has_feature(subpkg, fname, "python"),
+                "cpp": has_feature(subpkg, fname, "cpp"),
+                "python_only": meta["python_only"],
+            }
+        )
+    return rows
 
 
 set_backend(os.environ.get("CV_BACKEND", "auto"))

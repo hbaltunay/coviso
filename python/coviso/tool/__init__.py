@@ -1,3 +1,8 @@
 from .._backend import export
 
-export("tool", globals(), ["configure_logging"])
+export(
+    "tool",
+    globals(),
+    shared=[],
+    python_only=["configure_logging"],
+)
