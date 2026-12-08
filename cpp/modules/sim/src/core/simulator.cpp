@@ -1,5 +1,5 @@
 #include <iostream>
-#include "cv/sim/core.hpp"
+#include "coviso/sim/core.hpp"
 
 #include <opencv2/imgproc.hpp>
 #include <opencv2/highgui.hpp>

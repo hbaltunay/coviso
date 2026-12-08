@@ -1,7 +1,7 @@
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 
-#include "cv/solution/state.hpp"
+#include "coviso/solution/state.hpp"
 #include "utils.hpp"
 
 // =============================================================================

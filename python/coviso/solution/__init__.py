@@ -1,4 +1,8 @@
-from coviso.solution.line import LineTracker
-from coviso.solution.zone import ZoneTracker
+from .._backend import export
 
-__all__ = ["LineTracker", "ZoneTracker"]
+export(
+    "solution",
+    globals(),
+    shared=["LineTracker", "ZoneTracker"],
+    python_only=[],
+)

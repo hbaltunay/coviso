@@ -4,5 +4,5 @@ find_package(OpenCV REQUIRED)
 
 target_link_libraries(app PRIVATE 
     ${OpenCV_LIBS} 
-    cv::cv
+    cvs::cvs
 )

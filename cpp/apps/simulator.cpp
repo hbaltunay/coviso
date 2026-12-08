@@ -1,5 +1,5 @@
-#include "cv/core/types.hpp"
-#include "cv/sim/core.hpp"
+#include "coviso/core/types.hpp"
+#include "coviso/sim/core.hpp"
 
 
 int main() {

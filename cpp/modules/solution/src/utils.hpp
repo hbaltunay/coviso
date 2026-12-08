@@ -3,7 +3,7 @@
 #include <opencv2/core.hpp>
 #include <vector>
 
-#include "cv/core/types.hpp"
+#include "coviso/core/types.hpp"
 
 template <typename T>
 cv::Point_<T> toCv(const Point<T>& p) {

@@ -9,9 +9,9 @@ def on_mouse(event: int, x: int, y: int, flags: int, param: Any) -> None:  # noq
     sim: Simulator = param
 
     if event == cv2.EVENT_LBUTTONDOWN:
-        for task in sim.tasks:
-            for _, agent_data in task.get_agent_map().items():
-                agent_data.move_data.target_coord = (x, y)
+        for task_info in sim.tasks:
+            for _, agent_data in task_info.task.get_agent_map().items():
+                agent_data.update_coord(x, y)
 
 
 def main() -> None:
@@ -35,8 +35,8 @@ def main() -> None:
     while True:
         display_canvas = canvas.copy()
 
-        for task in sim.tasks:
-            detection_list = task.generate()
+        for task_info in sim.tasks:
+            detection_list = task_info.task.generate()
             tracker.process(display_canvas, detection_list)
 
             sim.draw(display_canvas, detection_list)

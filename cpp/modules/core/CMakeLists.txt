@@ -1,2 +1,2 @@
-cv_add_module(core)
-cv_create_module()
+cvs_add_module(core)
+cvs_create_module()

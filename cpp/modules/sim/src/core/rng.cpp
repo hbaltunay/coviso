@@ -1,7 +1,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "cv/sim/core/rng.hpp"
+#include "coviso/sim/core/rng.hpp"
 
 
 Rng::Rng(uint64_t master, uint64_t stream)

@@ -1,0 +1,7 @@
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set(CVS_WARNING_FLAGS -Wall -Wextra -Wpedantic -Wshadow)
+elseif(MSVC)
+  set(CVS_WARNING_FLAGS /W4)
+else()
+  set(CVS_WARNING_FLAGS "")
+endif()
