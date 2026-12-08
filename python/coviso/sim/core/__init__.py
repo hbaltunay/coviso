@@ -3,6 +3,6 @@ from ..._backend import export
 export(
     "sim.core",
     globals(),
-    shared=["Agent", "AgentInfo", "Simulator"],
+    shared=["Simulator"],
     python_only=[],
 )

@@ -1,1 +1,15 @@
-from . import core, tasks  # noqa: F401
+from .._backend import export
+
+export(
+    "sim.core",
+    globals(),
+    shared=["Simulator"],
+    python_only=[],
+)
+
+export(
+    "sim.tasks",
+    globals(),
+    shared=[],
+    python_only=[],
+)
